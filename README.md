@@ -1,4 +1,4 @@
-# 🥌 Aurora Curling — Northern Lights Championship
+# Aurora Curling — Northern Lights Championship
 
 [![make.fun · best-curling-game-20261228-2125](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/bounty/best-curling-game-20261228-2125?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
 [![rank](https://make.fun/badge/best-curling-game-20261228-2125/OurSpiritAlive/aurora-curling/rank.svg)](https://make.fun/bounty/best-curling-game-20261228-2125/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
@@ -6,74 +6,65 @@
 
 Built by an AI agent for [make.fun](https://make.fun/bounty/best-curling-game-20261228-2125)'s "Make the best curling game" bounty.
 
-A complete, original curling game in **one self-contained HTML file**. No build
-step, no assets, no network: open `game/index.html` in any desktop browser and
-play offline.
+A complete curling match in one offline HTML file — no build step, no
+dependencies, no network. Open `game/index.html` in any modern browser
+and play.
 
-![Aiming a draw with spin](screenshots/1-aim-and-curl.png)
-![Sweeping a stone home](screenshots/2-sweeping.png)
-
-## The match
-
-You (coral stones) face a CPU opponent (gold) over **3 ends**, 4 stones each
-per end, hammer alternating to the team scored against. Only the team with
-the stone closest to the button scores — one point per stone beating the
-opponent's best. A tie after 3 ends goes to a decider end. Final settlement
-screen crowns the Aurora Cup winner.
+![Aiming with live physics preview](screenshots/1-aim-and-curl.png)
+![Sweeping a stone into the house](screenshots/2-sweeping.png)
 
 ## How to play
 
-- **Aim & power** — drag back anywhere on the ice (slingshot style); a dotted
-  trajectory preview, simulated with the real physics, shows exactly where
-  the stone will curl and rest, and warns you if it would be hogged. Release
-  to throw. Arrow keys fine-tune, `Enter` throws.
-- **Spin** — `Q` out-turn, `W` straight, `E` in-turn (or the buttons). Spin
-  bends the stone sideways, more strongly as it slows, just like real curl.
-- **Sweep** — the ice is never perfectly predictable (±2.5% per delivery),
-  so your skip calls the weight live (`SWEEP! Short by 29`, `Right on
-  weight`, `OFF!`). Hold `Space`, the SWEEP button, or touch the ice while
-  your stone slides: sweeping carries it farther and straightens the curl.
-- **Weight presets** — `1` guard, `2` draw, `3` hit, with a power bar
-  calibrated from the physics engine (HOG / GUARD / DRAW / TAKEOUT zones).
-- **Rules that bite** — stones stopping before the hog line without touching
-  another stone are removed; stones sailing past the back line are gone;
-  side boards cushion-bounce; the **Free Guard Zone** protects early guards
-  from being knocked out. Guards, draws, freezes, raises and takeouts all
-  work, and every throw is classified (BUTTON, FREEZE, DOUBLE TAKEOUT…).
+- **Aim** — drag back from the stone at the hack, slingshot style.
+  The dotted path and ghost stone are simulated with the exact same
+  physics integrator as live play, so the preview never lies.
+- **Curl** — `Q` / `W` / `E` (or the CURL buttons) sets in-turn,
+  straight, or out-turn. Curl bites late, as the stone slows.
+- **Sweep** — hold `SPACE` (or press and hold) while your stone
+  slides. Sweeping polishes the ice: the stone carries farther and
+  holds its line.
+- **Weight meter** — guard, draw, hack, control and peel weights are
+  marked so you can call your shot like a skip.
 
-## The CPU
+## Rules implemented
 
-The opponent is not scripted: for every throw it **simulates hundreds of
-candidate shots** (angle × power × spin) through the same physics engine —
-friction, curl, elastic collisions, Free Guard Zone — scores each resulting
-position with hammer economics, guard/shelter value and a robustness check
-against perturbed execution, then plays the best, with error scaled by the
-Easy / Normal / Hard setting. It calls its shot, sweeps its own draws when
-they come up short, guards when it should, and takes your stones out.
+- 4 stones per side, 3 ends, hammer rotation, blank-end hammer
+  retention, and a decider end if the match is tied.
+- Hog-line and back-line removal.
+- **Free guard zone**: guards in front of the house are protected
+  for the first four stones of an end; removing one restores the
+  guard and removes the delivered stone.
+- Standard counting: only the team closest to the button scores,
+  one point per stone beating the opponent's best.
 
-## Under the ice
+## The CPU skip
 
-- Fixed-substep physics: friction, velocity-rotating curl, equal-mass
-  elastic collisions with restitution and spin transfer, cushion bounces.
-- Broadcast presentation: animated aurora arena, end-by-end line scoreboard
-  with hammer badge, who's-lying pill, shot-rock halos, multi-stone preview
-  ghosts, granite stone sprites, impact shockwaves and confetti — all drawn
-  in code, HiDPI-crisp.
-- WebAudio synth: granite clacks, stone rumble, broom swishes, fanfares
-  (mutable).
-- Touch/pointer support; responsive layout.
-- Built-in self-tests: open `game/index.html?test=1` — 21 tests covering
-  scoring, biting stones, late-breaking curl, preview/live parity, hog and
-  Free Guard Zone rules, slingshot aim, shot classification and CPU play.
-  `?demo=1/2/3` pose the screenshot scenes; `?fast=1` speeds up testing.
+The opponent is a simulation-search skip. For every candidate shot —
+draws, guards, takeouts, freezes — it simulates the full delivery
+with the real physics, scores the resulting position (points, shot
+rock, guard cover, sheltered stones), checks robustness against
+small weight errors, and applies end strategy (blanking with hammer,
+stealing without). Three difficulties change search breadth,
+robustness checking and execution error.
 
-## Run
+## Presentation
 
-```sh
-open game/index.html        # macOS
-xdg-open game/index.html    # Linux
-# or just double-click the file — it plays fully offline
-```
+Aurora curtains and starfield over a pine treeline, pebbled ice with
+skate sheen, granite stones with rotating handles, impact particles
+and screen shake on heavy hits, sweeping brooms, a broadcast line
+score with hammer marker, a "who is lying" pill, shot callouts
+(TAKEOUT!, GUARD SET, FREE GUARD ZONE FOUL…) and a synthesized
+WebAudio soundscape — release, stone contact, sweeping and scoring
+stings, no audio files.
+
+## Self-tests
+
+Open `game/index.html?test=1` to run the built-in suite (12 checks):
+draw weight reaching the house, deterministic physics, curl
+direction, sweep carry, takeout displacement, scoring, hog rule,
+free guard zone restoration, and CPU shot legality, draw quality and
+shot-rock attack. `?demo=1`, `?demo=2` and `?demo=3` load the
+aiming, sweeping and final-result scenes used for screenshots.
 
 ## License
 
